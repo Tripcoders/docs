@@ -33,7 +33,7 @@
 2. **Nothing disappears.** Captures autosave. Drafts persist with full selection state. Interrupted builds resume exactly where they stopped. Failed steps are retryable.
 3. **Quiet surfaces, honest signals.** Flat cards, hairline borders, hover = darker fill only. Glows and motion only where they mean something.
 4. **Everything explains itself.** Status badges, info hints on artifacts ("What is this file? What's it useful for?"), a co-pilot that can explain any part in plain language.
-5. **Skeleton or data — never blank.** Every loading surface shows a skeleton matching its final layout.
+5. **Skeleton or data — never blank.** Every loading surface shows a skeleton matching its final layout — skeletons render with the very first paint, never delayed.
 6. **One design language everywhere.** Purple-forward tokens, Montserrat, lucide icons at 2.25 rounded strokes, the same motion curves in every corner of the app.
 
 ## 2. Target form
@@ -84,7 +84,7 @@
 
 ### 4.1 Dashboard
 
-1. **Stat cards (4):** Saved prompts · Design systems · Workflows · Ready to build. Layout: number + label + 2-line desc left, single ink icon right. **Lazy load: full-body skeletons while data is in flight.**
+1. **Stat cards (4):** Saved prompts · Design systems · Workflows · Ready to build. Layout: number + label + 2-line desc left, single ink icon right. **Skeletons render with the very first paint** (no entrance-animation delay) while data is in flight.
 2. **How-it-works steps (4):** numbered `01–04` cards on the darker step surface; no icons; click-to-navigate.
 3. **Workflow board:** kanban Drafts/Building/Ready/Failed; **skeletons while loading**; cards clickable; building cards get the border beam + progress; live-poll (2.5s) while anything is building.
 4. **Recent captures:** 3-col grid; voice = mic icon, text = pen icon; starred = filled star; click → open in builder. **Skeletons while loading.**
@@ -107,9 +107,9 @@ Text/paste/voice capture. Voice recording shows the inner-molten glow while acti
    - building (stalled) / failed → **Continue build** (resumes the pipeline from the first non-done step)
    - always → **Open**
    Rows show progress bars while building, tech badges, platform label, time ago. **Skeleton while loading.** Live-poll (3s) while anything builds.
-2. **Step 1 — Prompt:** title (optional) + prompt textarea; auto-fills from a chosen capture.
-3. **Step 2 — Platform:** selectable tiles (icon, name, blurb, checkmark on select; lift on hover).
-4. **Step 3 — Stack:** curated stack cards with tech badges; "AI pick" ribbon on the recommendation; CTO AI helper (reasoning, confidence, considerations, best pairs).
+2. **Step 1 — Prompt:** title (optional) + prompt textarea; auto-fills from a chosen capture. An **Import .md** button loads a Markdown blueprint: the document fills the prompt box, names the workflow from its first H1 heading (or the file name), and the AI **self-analyzes the document** — what it is, what it will do, the platform, and the tech stack — auto-applying the detected platform + stack unless the user picked a platform manually. The analysis panel is dismissable and lists detected technologies as logo chips.
+3. **Step 2 — Platform:** selectable tiles (icon, name, blurb, checkmark on select; lift on hover). Six platforms: AI Engineering, Web Application, Mobile App (cross-platform and fully native), Desktop App (web-tech shells and native toolkits), CLI / API / Backend, Browser Extension.
+4. **Step 3 — Stack:** curated stack cards with tech badges; "AI pick" ribbon on the recommendation; CTO AI helper (reasoning, confidence, considerations, best pairs). Stacks include the AI-forward native pairings — Native Android (Kotlin + Java), Native iOS (Swift + Objective-C), .NET 9 + WinUI 3, Qt 6 + C++ — each pairing on-device AI (Gemini Nano, Core ML, ML.NET) and AI build agents (GitHub Copilot) alongside the platform language.
 5. **Step 4 — Design system:** root select + version select with favicon tiles and swatch strips.
 6. **Sticky create bar:** state summary + `Save as draft`/`Save changes` + `Build entire workflow…`/`Rebuild with your updates`.
 7. **Editing banner** while editing a resumed workflow, with a "Start fresh" escape.
@@ -142,7 +142,7 @@ Every component below is specified exactly in `DESIGN-SYSTEM.md` §8–§11; bui
 10. Engine status popover (persisted settings)
 11. Live logs console + retractable panel
 12. Terminal log component
-13. Tech badges (CDN logos + monogram fallback), favicon tiles, platform icons
+13. Tech badges (locally served brand logos + monogram fallback), favicon tiles, platform icons
 14. Voice recorder (molten glow, waveform, volume, transcript)
 15. BeamBorder for in-motion cards; engine-pulse; light leaks; inner-molten (see DS §11.3)
 
@@ -190,13 +190,15 @@ Any long-running generation follows this contract:
 
 ## 11. Acceptance criteria
 
-1. Every data surface shows a skeleton while loading — including the four dashboard stat cards — and nothing shifts when data arrives.
+1. Every data surface shows a skeleton while loading — including the four dashboard stat cards — and nothing shifts when data arrives. Skeletons appear with the first paint; there is no delayed appearance.
 2. A draft saved, page reloaded, and reopened in the builder restores every selection and updates in place.
 3. A build interrupted mid-run offers "Continue build" in both the builder panel and the workflow page; resuming skips completed steps and completes the workflow.
 4. The build log and to-do list update live during builds; a single toast fires on completion.
 5. The design system can be extracted from a URL and applied; the app re-skins accordingly.
 6. Light-mode card strokes are clearly visible; icons render at 2.25 rounded strokes everywhere; no Sparkles icons exist anywhere.
 7. Light and dark themes both pass visual inspection on mobile and desktop widths; footer is bottom-pinned on short pages and pushed down on long pages.
+8. Importing a .md blueprint fills the prompt + title and auto-detects the platform, stack and tech stack (a manually chosen platform is never overridden).
+9. Every catalog technology resolves a real brand logo (locally served from `/logos`) or a clean monogram — never a broken image.
 
 ## 12. Build order (implementation plan)
 

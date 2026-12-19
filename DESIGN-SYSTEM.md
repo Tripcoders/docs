@@ -277,7 +277,7 @@ All overlays are shadcn/Radix (New York style) with app tokens.
 
 **Rule: no surface ever renders as empty while its data is in flight.** Every data view skeleton-matches its final layout so nothing shifts when data arrives.
 
-- **Stat cards:** while loading, the card chrome stays and the body becomes skeletons — number (`Skeleton h-5 w-9`), label (`h-2.5 w-2/5`), two desc lines (`h-2 w-full` + `h-2 w-3/5`), and an icon square (`h-4 w-4 rounded-md`).
+- **Stat cards:** while loading, the card chrome stays and the body becomes skeletons — number (`Skeleton h-5 w-9`), label (`h-2.5 w-2/5`), two desc lines (`h-2 w-full` + `h-2 w-3/5`), and an icon square (`h-4 w-4 rounded-md`). The skeletons are part of the server-rendered first paint — they appear the instant the page loads, with no entrance-animation delay.
 - **Kanban:** `Skeleton className="h-64 rounded-xl"` per column.
 - **Card grids:** 3–6 `Skeleton h-28 rounded-xl` cards matching the final grid.
 - **Panel lists:** `h-4 w-44` header skeleton + `h-16` row skeletons inside the card chrome.
@@ -293,6 +293,7 @@ Motion is Framer Motion + CSS keyframes. Everything respects `prefers-reduced-mo
 - Cards in grids: same with `delay: Math.min(i * 0.04, 0.3)` stagger (stats use `i * 0.05`).
 - List rows: `{ opacity: 0, y: 4 }` → `{ opacity: 1, y: 0 }`, `duration 0.25`.
 - Buttons/cards that lift: `hover:-translate-y-0.5 hover:shadow-md` (only on selection tiles).
+- **Exception — skeleton-first surfaces:** loading skeletons must never be hidden by an entrance animation. Stat cards render their skeleton state with zero delay on the first paint.
 
 ### 11.2 Hover (quiet rule)
 
@@ -351,7 +352,7 @@ Main column is `flex min-h-screen flex-col`; `<main>` is `flex-1`; footer uses `
 
 ## 17. How tech icons & logos are pulled
 
-- **Tech badges (`TechBadge`):** real brand glyphs from the jsDelivr CDN (simple-icons), drawn via CSS `mask` so they inherit the tech's brand color and stay legible in both themes. The URL is probed with an `Image()` onload check; on failure it falls back to a brand-colored monogram tile (`h-7 w-7 rounded-md`, first letters, luminance-checked text color).
+- **Tech badges (`TechBadge`):** real brand glyphs served **locally from `/logos/*.svg`** (imported once from free public icon sources — Simple Icons, Devicon and the projects' own sites — so there is zero runtime CDN dependency), drawn via CSS `mask` so they inherit the tech's brand color and stay legible in both themes. The file is probed with an `Image()` onload check; on failure (or for unknown techs) it falls back to a brand-colored monogram tile (`h-7 w-7 rounded-md`, first letters, luminance-checked text color).
 - **Favicons (design systems):** a scraped `iconUrl` rendered in a `rounded-[3px] ring-1 ring-border/70` tile with a tinted-initial fallback.
 - **Platform icons:** per-platform lucide glyphs via `PlatformIcon`.
 - **Brand logo:** inline SVG paths, currentColor — see §7.
@@ -375,6 +376,7 @@ Next.js (App Router, route handlers only — no server actions for data), TypeSc
 | `GET /api/workflows/[id]/export` | downloadable artifacts (md/json) |
 | `GET/POST /api/ai-lab/*` | blueprint, projects, explain, sim chat/speak |
 | `GET /api/tech/recommend` | CTO stack recommendation |
+| `POST /api/import/analyze` | AI self-analysis of an imported .md blueprint (what it is / does, platform, stack, tech stack) |
 | `POST /api/transcribe` | voice → text |
 | `GET /api/logs` | engine log stream |
 
